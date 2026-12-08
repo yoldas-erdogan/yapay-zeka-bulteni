@@ -15,12 +15,12 @@ Her haber için:
 - Dikkat çekici bir başlık (<h3>)
 - 2-3 cümlelik net bir özet (<p>)
 - Varsa ilgili kurum veya model adı
-içeren temiz bir HTML fragmenti üret. Sadece haber maddelerini döndür, <html> veya <body> etiketleri ekleme.
+içeren temiz bir HTML fragmenti üret. Sadece haber maddelerini döndür, <html>, <body> veya ```html kod blokları ekleme.
 """
 
-# Güncel haberleri çekmek için Google Search aracını aktif ediyoruz
+# Güncel model (gemini-3.5-flash-lite) ve Google Search aracı ile içerik üretimi
 response = client.models.generate_content(
-    model="gemini-2.5-flash",
+    model="gemini-3.5-flash-lite",
     contents=prompt,
     config=types.GenerateContentConfig(
         tools=[{"google_search": {}}],
@@ -28,7 +28,8 @@ response = client.models.generate_content(
     ),
 )
 
-news_html = response.text
+# Olası markdown kod bloğu işaretlerini temizle
+news_html = response.text.replace("```html", "").replace("```", "").strip()
 
 # Şık ve mobil uyumlu ana sayfa şablonu
 full_html = f"""<!DOCTYPE html>
