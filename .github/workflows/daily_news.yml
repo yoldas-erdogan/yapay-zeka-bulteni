@@ -1,10 +1,8 @@
-name: Gunluk Yapay Zeka Bulteni
+ name: Gunluk Yapay Zeka Bulteni
 
 on:
   schedule:
-    # Her gün UTC 05:30'da (Türkiye saatiyle 08:30) çalışır
     - cron: '30 5 * * *'
-  # İstediğiniz zaman manuel tetikleyebilmek için:
   workflow_dispatch:
 
 permissions:
@@ -23,7 +21,7 @@ jobs:
           python-version: '3.11'
 
       - name: Kutuphaneleri Yukle
-        run: pip install google-genai
+        run: pip install google-genai feedparser
 
       - name: Bulteni Uret
         env:
@@ -35,12 +33,5 @@ jobs:
           git config --global user.name "Bulten Botu"
           git config --global user.email "bot@users.noreply.github.com"
           git add index.html
-          git commit -m "Gunluk bulten guncellendi" || exit 0
-          git push
-      - name: Degisiklikleri Kaydet ve Yayinla
-        run: |
-          git config --global user.name "Bulten Botu"
-          git config --global user.email "bot@users.noreply.github.com"
-          git add index.html
-          git commit -m "Gunluk bulten guncellendi"
+          git commit -m "Gunluk bulten guncellendi" || echo "Degisiklik yok"
           git push origin main
