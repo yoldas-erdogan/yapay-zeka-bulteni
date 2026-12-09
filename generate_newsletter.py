@@ -6,33 +6,40 @@ from google import genai
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 today = datetime.now().strftime("%d.%m.%Y")
 
-# Güvenilir yapay zeka RSS kaynakları
-rss_urls = [
-    "https://techcrunch.com/category/artificial-intelligence/feed/",
-    "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+# Güvenilir yapay zeka RSS kaynakları ve okunabilir isimleri
+rss_sources = [
+    ("TechCrunch", "https://techcrunch.com/category/artificial-intelligence/feed/"),
+    ("The Verge", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"),
 ]
 
 articles = []
-for url in rss_urls:
+for source_name, url in rss_sources:
     feed = feedparser.parse(url)
     for entry in feed.entries[:5]:
-        articles.append(f"- {entry.title}: {entry.get('summary', '')[:250]}")
+        link = entry.get("link", "")
+        summary = entry.get("summary", "")[:250]
+        articles.append(f"- Kaynak: {source_name} | Link: {link} | Başlık: {entry.title} | Özet: {summary}")
 
 raw_news = "\n".join(articles)
 
 prompt = f"""
 Bugünün tarihi: {today}.
-Aşağıdaki güncel yapay zeka haber başlıklarından en önemli 5 tanesini seç ve Türkçe olarak bülten formatında özetle.
-Her haber için:
-- Dikkat çekici bir Türkçe başlık (<h3>)
-- 2-3 cümlelik net bir Türkçe özet (<p>)
-içeren temiz bir HTML fragmenti üret. Sadece haber maddelerini döndür, <html>, <body> veya ```html kod blokları ekleme.
+Aşağıdaki güncel yapay zeka haberlerinden en önemli 5 tanesini seç ve Türkçe olarak bülten formatında özetle.
+Her haber için tam olarak şu HTML yapısını kullan:
+<div class="news-item">
+  <h3>Dikkat çekici Türkçe başlık</h3>
+  <p>2-3 cümlelik net Türkçe özet.</p>
+  <a class="source-link" href="HABERİN_ORİJİNAL_LİNKİ" target="_blank" rel="noopener noreferrer">Haberi Oku (Kaynak Adı) &rarr;</a>
+</div>
+
+Kurallar:
+- Her haberin linki, o habere ait verilen orijinal Link ile birebir aynı olmalıdır.
+- Sadece bu <div class="news-item"> bloklarını döndür; <html>, <body> veya ```html kod blokları ekleme.
 
 Haberler:
 {raw_news}
 """
 
-# Ücretsiz katman kotalarına uygun modelleri sırayla dene
 models_to_try = [
     "gemini-2.5-flash-lite",
     "gemma-3-27b-it",
@@ -53,7 +60,7 @@ for model_name in models_to_try:
         print(f"{model_name} atlandi: {e}")
 
 if not news_html:
-    raise RuntimeError("Hicbir modelden yanit alinamadi. AI Studio'dan yeni bir projede API anahtari olusturun.")
+    raise RuntimeError("Hicbir modelden yanit alinamadi.")
 
 full_html = f"""<!DOCTYPE html>
 <html lang="tr">
@@ -67,7 +74,12 @@ full_html = f"""<!DOCTYPE html>
         h1 {{ margin: 0; color: #111827; font-size: 1.8rem; }}
         .date {{ color: #6b7280; font-size: 0.95rem; margin-top: 6px; }}
         article {{ background: #ffffff; padding: 24px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }}
-        h3 {{ color: #1d4ed8; margin-top: 24px; }}
+        .news-item {{ padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid #e5e7eb; }}
+        .news-item:last-child {{ border-bottom: none; margin-bottom: 0; padding-bottom: 0; }}
+        h3 {{ color: #1d4ed8; margin-top: 0; margin-bottom: 8px; }}
+        p {{ margin-top: 0; margin-bottom: 10px; }}
+        .source-link {{ display: inline-block; font-size: 0.9rem; font-weight: 500; color: #2563eb; text-decoration: none; }}
+        .source-link:hover {{ text-decoration: underline; }}
         footer {{ margin-top: 40px; text-align: center; font-size: 0.85rem; color: #9ca3af; }}
     </style>
 </head>
