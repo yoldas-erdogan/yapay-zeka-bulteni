@@ -2,7 +2,10 @@ name: Gunluk Yapay Zeka Bulteni
 
 on:
   schedule:
+    # Sabah 08:30 (TR) -> 05:30 UTC
     - cron: '30 5 * * *'
+    # Aksam 20:30 (TR) -> 17:30 UTC
+    - cron: '30 17 * * *'
   workflow_dispatch:
 
 permissions:
@@ -23,15 +26,18 @@ jobs:
       - name: Kutuphaneleri Yukle
         run: pip install google-genai feedparser
 
-      - name: Bulteni Uret
+      - name: Bulteni Uret ve Arsivle
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL }}
         run: python generate_newsletter.py
 
       - name: Degisiklikleri Kaydet ve Yayinla
         run: |
           git config --global user.name "Bulten Botu"
           git config --global user.email "bot@users.noreply.github.com"
-          git add index.html
-          git commit -m "Gunluk bulten guncellendi" || echo "Degisiklik yok"
+          git add index.html arsiv/
+          git commit -m "Bulten guncellendi ve arsivlendi" || echo "Degisiklik yok"
           git push origin main
