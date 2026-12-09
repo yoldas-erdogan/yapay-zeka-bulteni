@@ -1,37 +1,60 @@
 import os
+import feedparser
 from datetime import datetime
 from google import genai
-from google.genai import types
 
-# Gemini istemcisini başlat
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-
 today = datetime.now().strftime("%d.%m.%Y")
+
+# Güvenilir yapay zeka RSS kaynakları
+rss_urls = [
+    "https://techcrunch.com/category/artificial-intelligence/feed/",
+    "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+]
+
+articles = []
+for url in rss_urls:
+    feed = feedparser.parse(url)
+    for entry in feed.entries[:5]:
+        articles.append(f"- {entry.title}: {entry.get('summary', '')[:250]}")
+
+raw_news = "\n".join(articles)
 
 prompt = f"""
 Bugünün tarihi: {today}.
-Son 24 saat içinde dünyada ve Türkiye'de gerçekleşen en önemli 5 yapay zeka haberini araştır.
+Aşağıdaki güncel yapay zeka haber başlıklarından en önemli 5 tanesini seç ve Türkçe olarak bülten formatında özetle.
 Her haber için:
-- Dikkat çekici bir başlık (<h3>)
-- 2-3 cümlelik net bir özet (<p>)
-- Varsa ilgili kurum veya model adı
+- Dikkat çekici bir Türkçe başlık (<h3>)
+- 2-3 cümlelik net bir Türkçe özet (<p>)
 içeren temiz bir HTML fragmenti üret. Sadece haber maddelerini döndür, <html>, <body> veya ```html kod blokları ekleme.
+
+Haberler:
+{raw_news}
 """
 
-# Güncel model (gemini-3.5-flash-lite) ve Google Search aracı ile içerik üretimi
-response = client.models.generate_content(
-    model="gemini-3.5-flash-lite",
-    contents=prompt,
-    config=types.GenerateContentConfig(
-        tools=[{"google_search": {}}],
-        temperature=0.4,
-    ),
-)
+# Ücretsiz katman kotalarına uygun modelleri sırayla dene
+models_to_try = [
+    "gemini-2.5-flash-lite",
+    "gemma-3-27b-it",
+    "gemini-3.5-flash-lite",
+]
 
-# Olası markdown kod bloğu işaretlerini temizle
-news_html = response.text.replace("```html", "").replace("```", "").strip()
+news_html = None
+for model_name in models_to_try:
+    try:
+        response = client.models.generate_content(
+            model=model_name,
+            contents=prompt,
+        )
+        news_html = response.text.replace("```html", "").replace("```", "").strip()
+        print(f"Basarili model: {model_name}")
+        break
+    except Exception as e:
+        print(f"{model_name} atlandi: {e}")
 
-# Şık ve mobil uyumlu ana sayfa şablonu
+if not news_html:
+    raise RuntimeError("Hicbir modelden yanit alinamadi. AI Studio'dan yeni bir projede API anahtari olusturun.")
+
 full_html = f"""<!DOCTYPE html>
 <html lang="tr">
 <head>
