@@ -1,10 +1,31 @@
 import os
+import glob
+import json
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 import feedparser
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 from google import genai
 
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-today = datetime.now().strftime("%d.%m.%Y")
+
+# Türkiye saati (UTC+3) hesaplama
+tr_tz = timezone(timedelta(hours=3))
+now_tr = datetime.now(tr_tz)
+today_str = now_tr.strftime("%d.%m.%Y")
+file_date = now_tr.strftime("%Y-%m-%d")
+
+# Sabah veya Akşam sayısı belirleme
+if now_tr.hour < 15:
+    edition_name = "Sabah Sayısı"
+    edition_slug = "sabah"
+else:
+    edition_name = "Akşam Sayısı"
+    edition_slug = "aksam"
+
+full_edition_title = f"{today_str} • {edition_name}"
+archive_filename = f"{file_date}-{edition_slug}.html"
 
 rss_sources = [
     ("TechCrunch", "https://techcrunch.com/category/artificial-intelligence/feed/"),
@@ -29,20 +50,20 @@ for source_name, url in rss_sources:
 raw_news = "\n".join(articles)
 
 prompt = f"""
-Bugünün tarihi: {today}.
+Bülten Tarihi ve Dönemi: {full_edition_title}.
 Aşağıdaki güncel yapay zeka haberlerinden birbirinden farklı ve en önemli 10 tanesini seç. Bunları profesyonel bir teknoloji bülteni editörü diliyle Türkçe olarak derle.
 
 Çıktıyı TAM OLARAK aşağıdaki HTML yapısında üret (önce tek bir genel özet kutusu, ardından 10 adet haber kartı):
 
 <div class="tldr-box">
-  <div class="tldr-label">GÜNÜN ÖZETİ</div>
-  <p>Bugünün 10 haberindeki genel yapay zeka gündemini özetleyen akıcı 2 cümlelik değerlendirme.</p>
+  <div class="tldr-label">SAYI ÖZETİ ({edition_name.upper()})</div>
+  <p>Bu sayıdaki 10 haberin genel yapay zeka gündemini özetleyen akıcı 2 cümlelik değerlendirme.</p>
 </div>
 
 <div class="news-grid">
   <article class="news-card">
     <div class="card-meta">
-      <span class="badge">Kategori (Örn: Yapay Zeka Modelleri / Donanım / Girişim / Araştırma)</span>
+      <span class="badge">Kategori</span>
       <span class="number">#01</span>
     </div>
     <h3>Dikkat çekici, net Türkçe başlık</h3>
@@ -86,223 +107,255 @@ for model_name in models_to_try:
 if not news_html:
     raise RuntimeError("Hicbir modelden yanit alinamadi.")
 
+# Arşiv klasörünü ve meta verisini hazırla
+os.makedirs("arsiv", exist_ok=True)
+meta_path = os.path.join("arsiv", "index.json")
+
+if os.path.exists(meta_path):
+    with open(meta_path, "r", encoding="utf-8") as f:
+        archive_list = json.load(f)
+else:
+    archive_list = []
+
+# Aynı tarih+dönem varsa güncelle, yoksa en başa ekle
+archive_list = [item for item in archive_list if item["file"] != archive_filename]
+archive_list.insert(0, {
+    "file": archive_filename,
+    "title": full_edition_title,
+    "date": today_str,
+    "edition": edition_name
+})
+
+# Son 60 sayıyı (30 günlük sabah/akşam arşivi) listede tut
+archive_list = archive_list[:60]
+
+with open(meta_path, "w", encoding="utf-8") as f:
+    json.dump(archive_list, f, ensure_ascii=False, indent=2)
+
+def build_archive_nav(is_subpage=False):
+    prefix = "" if is_subpage else "arsiv/"
+    home_link = "../index.html" if is_subpage else "index.html"
+    
+    items_html = f'<a class="archive-pill current-pill" href="{home_link}">Son Sayı (Güncel)</a>\n'
+    for item in archive_list[:14]:  # Son 7 günün 14 sayısını hızlı erişim kartı olarak göster
+        href = f"{prefix}{item['file']}"
+        badge_cls = "pill-morning" if "Sabah" in item["edition"] else "pill-evening"
+        items_html += f'<a class="archive-pill {badge_cls}" href="{href}">{item["title"]}</a>\n'
+    return items_html
+
 html_template = """<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Bülten | __TODAY__ — Günlük Yapay Zeka Özeti</title>
-    <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
-    <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
-    <link href="[https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap)" rel="stylesheet">
+    <title>AI Bülten | __TITLE__</title>
     <style>
-        :root {
-            --bg: #f8fafc;
-            --surface: #ffffff;
-            --text-main: #0f172a;
-            --text-muted: #475569;
-            --text-light: #94a3b8;
-            --accent: #2563eb;
-            --accent-soft: #eff6ff;
-            --border: #e2e8f0;
-            --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
-        }
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg: #0b1120;
-                --surface: #1e293b;
-                --text-main: #f1f5f9;
-                --text-muted: #cbd5e1;
-                --text-light: #64748b;
-                --accent: #60a5fa;
-                --accent-soft: rgba(59, 130, 246, 0.15);
-                --border: #334155;
-                --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
-            }
-        }
-        * { box-sizing: border-box; }
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--bg);
-            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
             margin: 0;
             padding: 0;
             line-height: 1.65;
         }
-        .top-bar {
-            background: var(--surface);
-            border-bottom: 1px solid var(--border);
-            padding: 12px 24px;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .live-dot {
-            display: inline-block;
-            width: 8px;
-            height: 8px;
-            background: #10b981;
-            border-radius: 50%;
-            margin-right: 6px;
-        }
         .container {
-            max-width: 820px;
+            max-width: 780px;
             margin: 0 auto;
-            padding: 40px 20px 64px;
+            padding: 32px 20px 60px;
         }
         header {
             text-align: center;
-            margin-bottom: 36px;
-            padding-bottom: 28px;
-            border-bottom: 2px solid var(--border);
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
         }
         .edition-tag {
             display: inline-block;
-            font-size: 0.75rem;
+            font-size: 12px;
             font-weight: 700;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--accent);
-            background: var(--accent-soft);
-            padding: 5px 12px;
+            letter-spacing: 0.06em;
+            color: #2563eb;
+            background: #eff6ff;
+            padding: 5px 14px;
             border-radius: 999px;
-            margin-bottom: 14px;
+            margin-bottom: 10px;
         }
         h1 {
-            font-family: 'Newsreader', Georgia, serif;
-            font-size: clamp(2rem, 5vw, 2.85rem);
-            font-weight: 700;
-            margin: 0 0 10px;
-            letter-spacing: -0.02em;
-            line-height: 1.15;
+            font-size: 30px;
+            font-weight: 800;
+            margin: 0 0 8px;
+            color: #0f172a;
         }
         .subtitle {
-            color: var(--text-muted);
-            font-size: 1rem;
+            color: #475569;
+            font-size: 14px;
             margin: 0;
         }
-        .tldr-box {
-            background: linear-gradient(135deg, var(--accent-soft), var(--surface));
-            border: 1px solid var(--border);
-            border-left: 4px solid var(--accent);
+        .archive-bar {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
             border-radius: 12px;
-            padding: 20px 24px;
-            margin-bottom: 32px;
-            box-shadow: var(--shadow);
+            padding: 16px 20px;
+            margin-bottom: 28px;
+        }
+        .archive-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 10px;
+        }
+        .archive-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .archive-pill {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            border: 1px solid #e2e8f0;
+            color: #334155;
+            background: #f8fafc;
+            transition: all 0.15s ease;
+        }
+        .archive-pill:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+            background: #eff6ff;
+        }
+        .current-pill {
+            background: #2563eb;
+            color: #ffffff !important;
+            border-color: #2563eb;
+        }
+        .tldr-box {
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
         }
         .tldr-label {
-            font-size: 0.75rem;
+            font-size: 11px;
             font-weight: 700;
-            letter-spacing: 0.08em;
-            color: var(--accent);
-            margin-bottom: 6px;
+            color: #2563eb;
+            margin-bottom: 4px;
         }
         .tldr-box p {
             margin: 0;
-            font-size: 0.98rem;
-            color: var(--text-main);
-            font-weight: 500;
-        }
-        .news-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
+            font-size: 14px;
+            color: #1e293b;
         }
         .news-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 24px 28px;
-            box-shadow: var(--shadow);
-            transition: transform 0.18s ease, border-color 0.18s ease;
-        }
-        .news-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--accent);
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 16px;
         }
         .card-meta {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
+            margin-bottom: 8px;
         }
         .badge {
-            font-size: 0.75rem;
+            font-size: 11px;
             font-weight: 600;
-            color: var(--accent);
-            background: var(--accent-soft);
-            padding: 4px 10px;
-            border-radius: 6px;
+            color: #2563eb;
+            background: #eff6ff;
+            padding: 3px 8px;
+            border-radius: 4px;
         }
         .number {
-            font-size: 0.85rem;
+            font-size: 12px;
             font-weight: 700;
-            color: var(--text-light);
+            color: #94a3b8;
         }
         h3 {
-            font-size: 1.25rem;
-            font-weight: 700;
-            margin: 0 0 10px;
-            line-height: 1.35;
-            color: var(--text-main);
+            font-size: 18px;
+            margin: 0 0 8px;
+            color: #0f172a;
         }
         .news-card p {
-            margin: 0 0 16px;
-            color: var(--text-muted);
-            font-size: 0.96rem;
-        }
-        .card-footer {
-            padding-top: 12px;
-            border-top: 1px solid var(--border);
-            display: flex;
-            justify-content: flex-end;
+            margin: 0 0 12px;
+            color: #475569;
+            font-size: 14px;
         }
         .source-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.86rem;
+            font-size: 13px;
             font-weight: 600;
-            color: var(--accent);
+            color: #2563eb;
             text-decoration: none;
         }
-        .source-link:hover {
-            text-decoration: underline;
-        }
         footer {
-            margin-top: 56px;
-            padding-top: 24px;
-            border-top: 1px solid var(--border);
+            margin-top: 36px;
             text-align: center;
-            font-size: 0.85rem;
-            color: var(--text-light);
+            font-size: 12px;
+            color: #94a3b8;
         }
     </style>
 </head>
 <body>
-    <div class="top-bar">
-        <div><span class="live-dot"></span>Otomatik Günlük Derleme</div>
-        <div>__TODAY__</div>
-    </div>
     <div class="container">
         <header>
-            <div class="edition-tag">GÜNLÜK SAYI • 10 ÖNE ÇIKAN GELİŞME</div>
+            <div class="edition-tag">__TITLE__</div>
             <h1>Yapay Zeka Bülteni</h1>
-            <p class="subtitle">Küresel yapay zeka ekosisteminden seçilmiş en önemli gelişmeler ve analizler</p>
+            <p class="subtitle">Her gün 08:30 ve 20:30'da güncellenen yapay zeka gündemi ve arşivi</p>
         </header>
+
+        <nav class="archive-bar">
+            <div class="archive-title">Bülten Arşivi (Önceki Sayılar)</div>
+            <div class="archive-list">
+                __ARCHIVE_NAV__
+            </div>
+        </nav>
+
         <main>
             __NEWS_HTML__
         </main>
+
         <footer>
-            Bu bülten her gün 08:30'da otomatik olarak derlenip yayınlanmaktadır.
+            Bu bülten her gün 08:30 ve 20:30'da otomatik olarak derlenip arşivlenmektedir.
         </footer>
     </div>
 </body>
 </html>"""
 
-final_html = html_template.replace("__TODAY__", today).replace("__NEWS_HTML__", news_html)
-
+# 1. Ana sayfa (index.html) oluştur
+main_html = (
+    html_template.replace("__TITLE__", full_edition_title)
+    .replace("__ARCHIVE_NAV__", build_archive_nav(is_subpage=False))
+    .replace("__NEWS_HTML__", news_html)
+)
 with open("index.html", "w", encoding="utf-8") as f:
-    f.write(final_html)
+    f.write(main_html)
+
+# 2. Kalıcı blog arşiv sayfası (arsiv/YYYY-MM-DD-sabah.html) oluştur
+subpage_html = (
+    html_template.replace("__TITLE__", full_edition_title)
+    .replace("__ARCHIVE_NAV__", build_archive_nav(is_subpage=True))
+    .replace("__NEWS_HTML__", news_html)
+)
+with open(os.path.join("arsiv", archive_filename), "w", encoding="utf-8") as f:
+    f.write(subpage_html)
+
+# 3. E-posta gönderimi (varsa)
+gmail_user = os.environ.get("GMAIL_USER")
+gmail_password = os.environ.get("GMAIL_APP_PASSWORD")
+recipient_email = os.environ.get("RECIPIENT_EMAIL")
+
+if gmail_user and gmail_password and recipient_email:
+    msg = MIMEMultipart("alternative")
+    msg["Subject"] = f"AI Bülten ({full_edition_title})"
+    msg["From"] = f"AI Bülten <{gmail_user}>"
+    msg["To"] = recipient_email
+    msg.attach(MIMEText(main_html, "html", "utf-8"))
+
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+        server.login(gmail_user, gmail_password)
+        server.sendmail(gmail_user, [e.strip() for e in recipient_email.split(",")], msg.as_string())
+    print("Bulten e-posta olarak gonderildi.")
