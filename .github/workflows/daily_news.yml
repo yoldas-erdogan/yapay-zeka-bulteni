@@ -1,4 +1,4 @@
- name: Gunluk Yapay Zeka Bulteni
+name: Gunluk Yapay Zeka Bulteni
 
 on:
   schedule:
