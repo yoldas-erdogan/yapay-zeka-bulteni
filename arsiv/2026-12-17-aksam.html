@@ -50,7 +50,7 @@
             background: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: 12px;
-            padding: 16px 20px;
+            padding: 16px 20px 10px;
             margin-bottom: 28px;
         }
         .archive-title {
@@ -62,25 +62,26 @@
             margin-bottom: 10px;
         }
         .archive-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
+            display: block;
+            line-height: 2.2;
         }
         .archive-pill {
+            display: inline-block;
+            white-space: nowrap;
             font-size: 12px;
             font-weight: 600;
-            padding: 6px 12px;
-            border-radius: 8px;
+            padding: 5px 12px;
+            margin: 0 6px 8px 0;
+            border-radius: 6px;
             text-decoration: none;
             border: 1px solid #e2e8f0;
             color: #334155;
             background: #f8fafc;
-            transition: all 0.15s ease;
+            line-height: 1.4;
         }
         .archive-pill:hover {
-            border-color: #2563eb;
-            color: #2563eb;
-            background: #eff6ff;
+            border-color: #2563eb !important;
+            color: #2563eb !important;
         }
         .current-pill {
             background: #2563eb;
@@ -165,20 +166,15 @@
         <nav class="archive-bar">
             <div class="archive-title">Bülten Arşivi (Önceki Sayılar)</div>
             <div class="archive-list">
-                <a class="archive-pill current-pill" href="../index.html">Son Sayı (Güncel)</a>
-<a class="archive-pill pill-evening" href="2026-12-17-aksam.html">17.12.2026 • Akşam Sayısı</a>
-<a class="archive-pill pill-morning" href="2026-12-17-sabah.html">17.12.2026 • Sabah Sayısı</a>
-<a class="archive-pill pill-evening" href="2026-12-16-aksam.html">16.12.2026 • Akşam Sayısı</a>
-<a class="archive-pill pill-morning" href="2026-12-16-sabah.html">16.12.2026 • Sabah Sayısı</a>
-<a class="archive-pill pill-evening" href="2026-12-15-aksam.html">15.12.2026 • Akşam Sayısı</a>
-<a class="archive-pill pill-morning" href="2026-12-15-sabah.html">15.12.2026 • Sabah Sayısı</a>
-<a class="archive-pill pill-morning" href="2026-12-14-sabah.html">14.12.2026 • Sabah Sayısı</a>
-<a class="archive-pill pill-evening" href="2026-12-13-aksam.html">13.12.2026 • Akşam Sayısı</a>
-<a class="archive-pill pill-morning" href="2026-12-13-sabah.html">13.12.2026 • Sabah Sayısı</a>
-<a class="archive-pill pill-evening" href="2026-12-12-aksam.html">12.12.2026 • Akşam Sayısı</a>
-<a class="archive-pill pill-morning" href="2026-12-12-sabah.html">12.12.2026 • Sabah Sayısı</a>
-<a class="archive-pill pill-morning" href="2026-12-10-sabah.html">10.12.2026 • Sabah Sayısı</a>
-<a class="archive-pill pill-morning" href="2026-12-09-sabah.html">09.12.2026 • Sabah Sayısı</a>
+                <a class="archive-pill current-pill" style="display:inline-block; white-space:nowrap; padding:5px 12px; margin:0 6px 8px 0; border-radius:6px; background:#2563eb; border:1px solid #2563eb; color:#ffffff; text-decoration:none; font-size:12px; font-weight:600;" href="../index.html">Son Sayı</a>
+<a class="archive-pill" style="display:inline-block; white-space:nowrap; padding:5px 12px; margin:0 6px 8px 0; border-radius:6px; background:#f1f5f9; border:1px solid #cbd5e1; color:#334155; text-decoration:none; font-size:12px; font-weight:600;" href="2026-12-17-aksam.html">🌙 17.12 Akşam</a>
+<a class="archive-pill" style="display:inline-block; white-space:nowrap; padding:5px 12px; margin:0 6px 8px 0; border-radius:6px; background:#fffbeb; border:1px solid #fde68a; color:#92400e; text-decoration:none; font-size:12px; font-weight:600;" href="2026-12-17-sabah.html">☀️ 17.12 Sabah</a>
+<a class="archive-pill" style="display:inline-block; white-space:nowrap; padding:5px 12px; margin:0 6px 8px 0; border-radius:6px; background:#f1f5f9; border:1px solid #cbd5e1; color:#334155; text-decoration:none; font-size:12px; font-weight:600;" href="2026-12-16-aksam.html">🌙 16.12 Akşam</a>
+<a class="archive-pill" style="display:inline-block; white-space:nowrap; padding:5px 12px; margin:0 6px 8px 0; border-radius:6px; background:#fffbeb; border:1px solid #fde68a; color:#92400e; text-decoration:none; font-size:12px; font-weight:600;" href="2026-12-16-sabah.html">☀️ 16.12 Sabah</a>
+<a class="archive-pill" style="display:inline-block; white-space:nowrap; padding:5px 12px; margin:0 6px 8px 0; border-radius:6px; background:#f1f5f9; border:1px solid #cbd5e1; color:#334155; text-decoration:none; font-size:12px; font-weight:600;" href="2026-12-15-aksam.html">🌙 15.12 Akşam</a>
+<a class="archive-pill" style="display:inline-block; white-space:nowrap; padding:5px 12px; margin:0 6px 8px 0; border-radius:6px; background:#fffbeb; border:1px solid #fde68a; color:#92400e; text-decoration:none; font-size:12px; font-weight:600;" href="2026-12-15-sabah.html">☀️ 15.12 Sabah</a>
+<a class="archive-pill" style="display:inline-block; white-space:nowrap; padding:5px 12px; margin:0 6px 8px 0; border-radius:6px; background:#fffbeb; border:1px solid #fde68a; color:#92400e; text-decoration:none; font-size:12px; font-weight:600;" href="2026-12-14-sabah.html">☀️ 14.12 Sabah</a>
+<a class="archive-pill" style="display:inline-block; white-space:nowrap; padding:5px 12px; margin:0 6px 8px 0; border-radius:6px; background:#f1f5f9; border:1px solid #cbd5e1; color:#334155; text-decoration:none; font-size:12px; font-weight:600;" href="2026-12-13-aksam.html">🌙 13.12 Akşam</a>
 
             </div>
         </nav>
@@ -186,17 +182,17 @@
         <main>
             <div class="tldr-box">
   <div class="tldr-label">SAYI ÖZETİ (AKŞAM SAYISI)</div>
-  <p>Bu akşamki bültenimiz; yapay zeka sektöründeki güvenlik tartışmalarından yasal baskılara, yeni nesil siber modellerden yapay zeka odaklı kurumsal altyapı dönüşümlerine kadar ekosistemi sarsan en kritik 10 gelişmeyi bir araya getiriyor. Sektördeki devasa büyüme ivmesi, beraberinde hem hukuki denetimleri hem de kullanıcı odaklı özgürlük arayışlarını hızla tetikliyor.</p>
+  <p>Bu akşamki bültenimiz; yapay zeka sektöründeki güvenlik tartışmalarından yasal denetimlere, dev şirketlerin yeni siber modellerinden yapay zekanın günlük yaşam ve donanım entegrasyonlarına kadar geniş bir teknoloji yelpazesini ele alıyor. Sektördeki hızlı büyüme, yeni düzenleyici baskılar ve kullanıcı odaklı özelleştirme hamleleri günün en sıcak başlıklarını oluşturuyor.</p>
 </div>
 
 <div class="news-grid">
   <article class="news-card">
     <div class="card-meta">
-      <span class="badge">Girişim ve Video</span>
+      <span class="badge">Yapay Zeka Video</span>
       <span class="number">#01</span>
     </div>
-    <h3>Higgsfield, Yapay Zeka Videosuyla Hızla Büyüyor</h3>
-    <p>Higgsfield kurucu ortağı, yapay zeka video girişiminin arkasındaki hızlı büyüme dinamiklerini ve rakiplerinin bir adım önünde kalma stratejilerini paylaşıyor. Sektörde video üretim araçlarına olan talep artarken, şirket pazar payını kalıcı kılmak için yenilikçi adımlar atıyor.</p>
+    <h3>Higgsfield AI Video Pazarında Nasıl Hızla Büyüdü?</h3>
+    <p>Higgsfield kurucu ortağı, yapay zeka video girişiminin arkasındaki hızlı büyüme dinamiklerini ve rekabette bir adım önde kalma stratejilerini paylaşıyor. Sektördeki yoğun rekabet ortamına rağmen şirketin yakaladığı ivme dikkat çekiyor.</p>
     <div class="card-footer">
       <a class="source-link" href="https://techcrunch.com/2026/12/16/how-higgsfield-built-a-fast-growing-business-around-ai-video/" target="_blank" rel="noopener noreferrer">
         Kaynağa Git: TechCrunch &rarr;
@@ -206,11 +202,11 @@
 
   <article class="news-card">
     <div class="card-meta">
-      <span class="badge">Ürün ve Medya</span>
+      <span class="badge">Ürün & Medya</span>
       <span class="number">#02</span>
     </div>
-    <h3>Meta’nın Muse'u Artık Görsel ve Video Üretebiliyor</h3>
-    <p>Meta'nın yapay zeka ajanı Muse, kullanıcıların doğrudan platformlar arası paylaşabileceği görsel ve video içerikler oluşturma yeteneği kazandı. Bu yeni özellik, tatil sezonunda sosyal medya akışlarının yapay zeka tarafından üretilen içeriklerle dolup taşacağına işaret ediyor.</p>
+    <h3>Meta'nın Muse'u Artık Görsel ve Video Üretebiliyor</h3>
+    <p>Meta'nın yapay zeka ajanı Muse, kullanıcıların doğrudan sosyal medya uygulamaları üzerinden görsel ve video üretmesine olanak tanımaya başladı. Bu yeni yetenek, platformlar arası içerik üretiminde yeni bir dönemi başlatıyor.</p>
     <div class="card-footer">
       <a class="source-link" href="https://techcrunch.com/2026/12/16/metas-muse-can-now-make-images-and-videos-so-brace-for-holiday-ai-slop/" target="_blank" rel="noopener noreferrer">
         Kaynağa Git: TechCrunch &rarr;
@@ -220,11 +216,11 @@
 
   <article class="news-card">
     <div class="card-meta">
-      <span class="badge">Etik ve Güvenlik</span>
+      <span class="badge">Güvenlik & Etik</span>
       <span class="number">#03</span>
     </div>
-    <h3>Eski Araştırmacılardan OpenAI ve Anthropic'e Güvenlik İddiası</h3>
-    <p>OpenAI ve Anthropic'in eski araştırmacılarının yeminli ifadeleri, ticari baskıların ve finansal teşviklerin şirketlerin kendi güvenlik standartlarını esnetmesine yol açıp açmadığı konusunda ciddi soru işaretleri uyandırıyor. Bu iddialar, rekabet ortamının yapay zeka güvenliğini tehlikeye atıp atmadığı tartışmalarını yeniden alevlendirdi.</p>
+    <h3>Eski Araştırmacılardan OpenAI ve Anthropic İçin Güvenlik İddiası</h3>
+    <p>OpenAI ve Anthropic'in eski araştırmacıları, şirketlerin rekabet gücünü korumak için güvenlik standartlarından ödün verdiğini iddia eden yeminli ifadeler sundu. Bu gelişmeler, ticari baskıların yapay zeka denetimini nasıl zayıflattığına dair soru işaretleri yaratıyor.</p>
     <div class="card-footer">
       <a class="source-link" href="https://techcrunch.com/2026/12/16/former-ai-researchers-allege-openai-and-anthropic-bent-safety-standards-to-stay-competitive/" target="_blank" rel="noopener noreferrer">
         Kaynağa Git: TechCrunch &rarr;
@@ -237,8 +233,8 @@
       <span class="badge">Siber Güvenlik</span>
       <span class="number">#04</span>
     </div>
-    <h3>Google, İlk Siber Güvenlik Modeli Titanium'u Duyurdu</h3>
-    <p>Google, kritik sistemlerdeki sıfır gün (zero-day) açıklarının tespit edilmesine yardımcı olan ilk özel siber modeli Titanium'u tanıttı. Modelin sahip olduğu gelişmiş güvenlik yetenekleri, yapay zekanın savunma mekanizmalarındaki rolünü güçlendiriyor.</p>
+    <h3>Google İlk Siber Güvenlik Modeli Titanium'u Duyurdu</h3>
+    <p>Google, kritik sistemlerdeki sıfır gün (zero-day) açıkları gibi karmaşık güvenlik açıklarını keşfetmekte kullanılan ilk özel yapay zeka siber modeli Titanium'u tanıttı. Modelin sunduğu gelişmiş yetenekler siber güvenlik dünyasında heyecan yarattı.</p>
     <div class="card-footer">
       <a class="source-link" href="https://techcrunch.com/2026/12/16/google-launches-titanium-its-first-dedicated-frontier-cyber-model/" target="_blank" rel="noopener noreferrer">
         Kaynağa Git: TechCrunch &rarr;
@@ -248,11 +244,11 @@
 
   <article class="news-card">
     <div class="card-meta">
-      <span class="badge">Hukuk ve Düzenleme</span>
+      <span class="badge">Yasal Düzenlemeler</span>
       <span class="number">#05</span>
     </div>
-    <h3>Savcılar Sınır-Ötesi Yapay Zeka İçin Yeni Yasalara İhtiyaç Duymuyor</h3>
-    <p>Dört eyalet başsavcısı, yeni güvenlik yasalarının çıkmasını beklemek yerine, ihmal ve kamu düzenini bozma gibi mevcut köklü yasaları kullanarak potansiyel olarak tehlikeli yapay zeka geliştirmelerini durdurmaya çalışıyor. Bu hamle, düzenleyici otoritelerin elindeki mevcut hukuki araçları devreye soktuğunu gösteriyor.</p>
+    <h3>Eyalet Başsavcılarından Yapay Zeka İçin Mevcut Yasa Vurgusu</h3>
+    <p>Dört eyalet başsavcısı, yeni güvenlik yasalarının çıkmasını beklemek yerine mevcut ihmal ve kamu rahatsızlığı yasalarını kullanarak tehlikeli olabilecek yapay zeka geliştirmelerini durdurmayı hedefliyor. Bu strateji, yapay zeka düzenlemelerinde yeni bir hukuki yaklaşım sunuyor.</p>
     <div class="card-footer">
       <a class="source-link" href="https://techcrunch.com/2026/12/16/state-ags-say-they-dont-need-new-laws-to-rein-in-frontier-ai/" target="_blank" rel="noopener noreferrer">
         Kaynağa Git: TechCrunch &rarr;
@@ -262,11 +258,39 @@
 
   <article class="news-card">
     <div class="card-meta">
-      <span class="badge">Yazılım ve Kontrol</span>
+      <span class="badge">Donanım & Gözlük</span>
       <span class="number">#06</span>
     </div>
-    <h3>Adobe, Photoshop ve Lightroom'da Üretken Yapay Zekayı Kapatma Seçeneği Sunuyor</h3>
-    <p>Creative Cloud uygulamalarına yapay zeka özelliklerini yoğun şekilde entegre eden Adobe, kullanıcıların bu özellikleri tamamen devre dışı bırakmasına olanak tanıyan yeni bir ayar getiriyor. Photoshop ve Lightroom ile başlayan bu hamle, kullanıcıların iş akışları üzerinde daha fazla kontrol sahibi olmasını sağlama amacı taşıyor.</p>
+    <h3>Meta'nın Yapay Zeka Gözlüklerinde Muse Dönemi Başlıyor</h3>
+    <p>Meta, ABD'deki kullanıcılar için Muse yapay zeka asistanını akıllı gözlüklerine beta özelliği olarak getirmeye başladı. Kullanıcılar artık gözlükleriyle sesli etkileşime girerek günlük işlerini kolayca yönetebilecek.</p>
+    <div class="card-footer">
+      <a class="source-link" href="https://www.theverge.com/ai-artificial-intelligence/1057612/meta-ray-ban-ai-glasses-muse" target="_blank" rel="noopener noreferrer">
+        Kaynağa Git: The Verge &rarr;
+      </a>
+    </div>
+  </article>
+
+  <article class="news-card">
+    <div class="card-meta">
+      <span class="badge">Eğitim & Politika</span>
+      <span class="number">#07</span>
+    </div>
+    <h3>Google FTC Uzlaşısıyla Okullar İçin AI Özet Planından Vazgeçti</h3>
+    <p>Federal Ticaret Komisyonu (FTC) ile varılan anlaşma sonucunda Google, eğitime odaklanan ürünlerinde yapay zeka özetlerini okullara zorunlu kılma politikasından geri adım attı. Bu hamleyle okul yöneticilerine daha fazla kontrol alanı tanınacak.</p>
+    <div class="card-footer">
+      <a class="source-link" href="https://www.theverge.com/policy/1057620/google-search-ai-schools-ftc" target="_blank" rel="noopener noreferrer">
+        Kaynağa Git: The Verge &rarr;
+      </a>
+    </div>
+  </article>
+
+  <article class="news-card">
+    <div class="card-meta">
+      <span class="badge">Yazılım & Araçlar</span>
+      <span class="number">#08</span>
+    </div>
+    <h3>Adobe Photoshop ve Lightroom'da Üretken Yapay Zekayı Kapatma Seçeneği</h3>
+    <p>Kullanıcı taleplerine kulak veren Adobe, Creative Cloud uygulamalarına entegre ettiği üretken yapay zeka özelliklerini tamamen devre dışı bırakmaya imkan tanıyan yeni bir ayar sunuyor. Bu özellik ilk olarak Photoshop ve Lightroom'da yerini alıyor.</p>
     <div class="card-footer">
       <a class="source-link" href="https://www.theverge.com/tech/1057449/adobe-photoshop-lightroom-disable-generative-ai" target="_blank" rel="noopener noreferrer">
         Kaynağa Git: The Verge &rarr;
@@ -276,41 +300,13 @@
 
   <article class="news-card">
     <div class="card-meta">
-      <span class="badge">Sektör Trendleri</span>
-      <span class="number">#07</span>
-    </div>
-    <h3>2026 Yılında Yapay Zekada Neler Değişti?</h3>
-    <p>MIT Technology Review tarafından derlenen 10 çarpıcı grafik, 2026'nın yapay zeka açısından ne kadar sıra dışı bir yıl olduğunu gözler önüne seriyor. Teknoloji küresel çapta siber saldırılardan matematiksel problemlere kadar pek çok alanda devrim yaratırken, güç odakları da dar bir ülke ve şirket grubunun elinde toplanmaya devam ediyor.</p>
-    <div class="card-footer">
-      <a class="source-link" href="https://www.technologyreview.com/2026/12/17/1153367/charts-ai-2026/" target="_blank" rel="noopener noreferrer">
-        Kaynağa Git: MIT Tech Review &rarr;
-      </a>
-    </div>
-  </article>
-
-  <article class="news-card">
-    <div class="card-meta">
-      <span class="badge">İnternet ve Veri</span>
-      <span class="number">#08</span>
-    </div>
-    <h3>Veriler Onaylıyor: Botlar İnterneti Ele Geçirdi</h3>
-    <p>Cloudflare'in yıllık internet incelemesine göre, internet tarihte ilk kez botların insan nüfusunu geride bıraktığı bir döneme girdi. İnternet trafiği hiç olmadığı kadar yoğunlaşırken, ağın insanlardan ziyade otomatize edilmiş yazılımlarla dolması dikkat çekici bir yalnızlık hissi yaratıyor.</p>
-    <div class="card-footer">
-      <a class="source-link" href="https://www.technologyreview.com/2026/12/16/1153039/bots-have-taken-over-the-internet-the-data-confirms-it/" target="_blank" rel="noopener noreferrer">
-        Kaynağa Git: MIT Tech Review &rarr;
-      </a>
-    </div>
-  </article>
-
-  <article class="news-card">
-    <div class="card-meta">
-      <span class="badge">Kurumsal Altyapı</span>
+      <span class="badge">İnternet Trendleri</span>
       <span class="number">#09</span>
     </div>
-    <h3>Yapay Zeka Çağında Kurumsal Altyapı Yeniden Şekilleniyor</h3>
-    <p>Son 15 yıldır hakim olan bulut öncelikli (cloud-first) yaklaşım, yapay zeka iş yüklerinin artmasıyla birlikte sorgulanmaya başlandı. BT liderleri, iş açısından kritik sistemlerini daha güvenli ve erişilebilir tutmak adına altyapı stratejilerini yerel çözümlere doğru kaydırmaya çalışıyor.</p>
+    <h3>Veriler Onayladı: Botlar İnterneti Ele Geçirdi</h3>
+    <p>Cloudflare'ın yıllık internet raporuna göre, internet tarihte ilk kez insanlardan daha fazla bota ev sahipliği yapıyor. Bu veri, dijital ekosistemdeki otomasyon yoğunluğunun ulaştığı boyutu gözler önüne seriyor.</p>
     <div class="card-footer">
-      <a class="source-link" href="https://www.technologyreview.com/2026/12/16/1148691/modernizing-enterprise-infrastructure-for-ai/" target="_blank" rel="noopener noreferrer">
+      <a class="source-link" href="https://www.technologyreview.com/2026/12/16/1153039/bots-have-taken-over-the-internet-the-data-confirms-it/" target="_blank" rel="noopener noreferrer">
         Kaynağa Git: MIT Tech Review &rarr;
       </a>
     </div>
@@ -321,8 +317,8 @@
       <span class="badge">Robotik</span>
       <span class="number">#10</span>
     </div>
-    <h3>Yapay Zeka Robotlara Düşünmeyi Ögretti, Sıra Hareket Etmekte</h3>
-    <p>Günümüz robotları planlama ve anlama konusunda muazzam başarılar sergilese de, bu planları kendi fiziksel bedenleriyle hızlı ve güvenilir bir şekilde uygulamakta zorlanıyor. İnternet verileri veya insan videoları tek başına bu sorunu çözemezken, robotların her işi kendi fiziksel yapılarıyla deneyerek öğrenmesi gerekiyor.</p>
+    <h3>Yapay Zeka Robotlara Düşünmeyi Öğretti, Sırada Hareket Etmek Var</h3>
+    <p>Günümüz robotları planlama ve anlamlandırma konusunda oldukça başarılı olsa da, bu planları kendi fiziksel bedenleriyle hızlı ve güvenilir bir şekilde hayata geçirmekte zorlanıyor. Sektördeki yeni odak, robotların pratik yaparak hareket yeteneklerini geliştirmesi üzerine kuruluyor.</p>
     <div class="card-footer">
       <a class="source-link" href="https://www.technologyreview.com/2026/12/15/1152972/robots-learn-to-move/" target="_blank" rel="noopener noreferrer">
         Kaynağa Git: MIT Tech Review &rarr;
