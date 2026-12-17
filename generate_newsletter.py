@@ -372,10 +372,11 @@ gmail_password = os.environ.get("GMAIL_APP_PASSWORD")
 recipient_email = os.environ.get("RECIPIENT_EMAIL")
 
 if gmail_user and gmail_password and recipient_email:
-    base_url = "[https://yoldas-erdogan.github.io/yapay-zeka-bulteni/](https://yoldas-erdogan.github.io/yapay-zeka-bulteni/)"
-    # Göreceli linkleri e-posta için tam GitHub Pages linkine çevir
-    email_html = main_html.replace('href="arsiv/', f'href="{base_url}arsiv/')
-    email_html = email_html.replace('href="index.html"', f'href="{base_url}"')
+    base_url = "https://yoldas-erdogan.github.io/yapay-zeka-bulteni/"
+    # Göreceli tüm arsiv/ ve index.html linklerini eksiksiz tam URL'ye çevir
+    email_html = re.sub(r'href=["\']arsiv/', f'href="{base_url}arsiv/', main_html)
+    email_html = re.sub(r'href=["\']index\.html["\']', f'href="{base_url}"', email_html)
+
 
     # Hem virgül (,) hem noktalı virgül (;) ile ayrılmış adresleri destekle
     recipients = [e.strip() for e in re.split(r"[;,]", recipient_email) if e.strip()]
