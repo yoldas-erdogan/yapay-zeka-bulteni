@@ -342,20 +342,26 @@ subpage_html = (
 )
 with open(os.path.join("arsiv", archive_filename), "w", encoding="utf-8") as f:
     f.write(subpage_html)
-
-# 3. E-posta gönderimi (varsa - BCC ile gizli gönderim)
+# 3. E-posta gönderimi (varsa - BCC ile gizli gönderim ve tam URL dönüşümü)
 gmail_user = os.environ.get("GMAIL_USER")
 gmail_password = os.environ.get("GMAIL_APP_PASSWORD")
 recipient_email = os.environ.get("RECIPIENT_EMAIL")
 
 if gmail_user and gmail_password and recipient_email:
-    recipients = [e.strip() for e in recipient_email.split(",") if e.strip()]
+    import re
+
+    base_url = "https://yoldas-erdogan.github.io/yapay-zeka-bulteni/"
+    # Göreceli linkleri e-posta için tam GitHub Pages linkine çevir
+    email_html = main_html.replace('href="arsiv/', f'href="{base_url}arsiv/')
+    email_html = email_html.replace('href="index.html"', f'href="{base_url}"')
+
+    recipients = [e.strip() for e in re.split(r"[;,]", recipient_email) if e.strip()]
 
     msg = MIMEMultipart("alternative")
     msg["Subject"] = f"AI Bülten ({full_edition_title})"
     msg["From"] = f"AI Bülten <{gmail_user}>"
-    msg["To"] = gmail_user  # Alıcılar birbirini görmez, başlıkta sadece siz görünürsünüz
-    msg.attach(MIMEText(main_html, "html", "utf-8"))
+    msg["To"] = gmail_user  # Alıcılar birbirini görmez
+    msg.attach(MIMEText(email_html, "html", "utf-8"))
 
     with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
         server.login(gmail_user, gmail_password)
