@@ -343,19 +343,21 @@ subpage_html = (
 with open(os.path.join("arsiv", archive_filename), "w", encoding="utf-8") as f:
     f.write(subpage_html)
 
-# 3. E-posta gönderimi (varsa)
+# 3. E-posta gönderimi (varsa - BCC ile gizli gönderim)
 gmail_user = os.environ.get("GMAIL_USER")
 gmail_password = os.environ.get("GMAIL_APP_PASSWORD")
 recipient_email = os.environ.get("RECIPIENT_EMAIL")
 
 if gmail_user and gmail_password and recipient_email:
+    recipients = [e.strip() for e in recipient_email.split(",") if e.strip()]
+
     msg = MIMEMultipart("alternative")
     msg["Subject"] = f"AI Bülten ({full_edition_title})"
     msg["From"] = f"AI Bülten <{gmail_user}>"
-    msg["To"] = recipient_email
+    msg["To"] = gmail_user  # Alıcılar birbirini görmez, başlıkta sadece siz görünürsünüz
     msg.attach(MIMEText(main_html, "html", "utf-8"))
 
     with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
         server.login(gmail_user, gmail_password)
-        server.sendmail(gmail_user, [e.strip() for e in recipient_email.split(",")], msg.as_string())
-    print("Bulten e-posta olarak gonderildi.")
+        server.sendmail(gmail_user, recipients, msg.as_string())
+    print(f"Bulten {len(recipients)} aliciya BCC olarak gonderildi.")
